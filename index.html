@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>🎡 عجلة الحظ</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #f4f4f4;
+      font-family: Arial, sans-serif;
+    }
+    #wheel {
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      border: 10px solid #333;
+      position: relative;
+      overflow: hidden;
+      transform: rotate(0deg);
+      transition: transform 4s ease-out;
+      margin: 20px 0;
+    }
+    .segment {
+      width: 50%;
+      height: 50%;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform-origin: 0% 0%;
+      text-align: center;
+      padding-top: 20px;
+      color: white;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    #pointer {
+      width: 0; 
+      height: 0; 
+      border-left: 20px solid transparent;
+      border-right: 20px solid transparent;
+      border-bottom: 40px solid red;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      background: #4caf50;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+  </style>
+</head>
+<body>
+
+<h2>🎡 عجلة الحظ</h2>
+<div id="pointer"></div>
+<div id="wheel"></div>
+<button onclick="spin()">لف العجلة</button>
+
+<script>
+  const wheel = document.getElementById("wheel");
+  const colors = ["#e67e22", "#3498db", "#9b59b6", "#e74c3c", "#1abc9c", "#f1c40f", "#2ecc71", "#34495e", "#d35400"];
+  
+  // الجوائز
+  const prizes = [
+    "هوهوز",
+    "كانز",
+    "٢٠ جنية",
+    "٥٠ جنية",
+    "١٠٠ جنية",
+    "حصة اونلاين",
+    "شهر اونلاين",
+    "٣ شهور اونلاين", // مستحيل يطلع
+    "اعفاء من ٣ امتحانات"
+  ];
+
+  let currentRotation = 0;
+  const impossiblePrize = "٣ شهور اونلاين";
+
+  // رسم العجلة
+  function drawWheel() {
+    wheel.innerHTML = "";
+    const num = prizes.length;
+    for (let i = 0; i < num; i++) {
+      const seg = document.createElement("div");
+      seg.className = "segment";
+      seg.style.background = colors[i % colors.length];
+      seg.style.transform = `rotate(${(360 / num) * i}deg) skewY(${90 - 360 / num}deg)`;
+      seg.innerHTML = `<div style="transform: skewY(-${90 - 360 / num}deg) rotate(${(360 / num) / 2}deg);">${prizes[i]}</div>`;
+      wheel.appendChild(seg);
+    }
+  }
+
+  function spin() {
+    const num = prizes.length;
+    let chosenPrize;
+    
+    // اختار جايزة عشوائية غير "٣ شهور اونلاين"
+    do {
+      chosenPrize = prizes[Math.floor(Math.random() * num)];
+    } while (chosenPrize === impossiblePrize);
+
+    // حدد اندكس الجايزة
+    const index = prizes.indexOf(chosenPrize);
+    const segmentSize = 360 / num;
+    const stopAngle = 360 - (index * segmentSize + segmentSize / 2);
+
+    // لفة + مكان التوقف
+    const randomSpin = 360 * 5 + stopAngle;
+    currentRotation += randomSpin;
+    wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+    setTimeout(() => {
+      alert("مبروك! طلعتلك: " + chosenPrize);
+    }, 4000);
+  }
+
+  drawWheel();
+</script>
+
+</body>
+</html>
